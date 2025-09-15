@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>
+    <%= title %>
+  </title>
+  <!-- Use the first link when running this microservice independently -->
+  <!-- <link rel="stylesheet" href="./stylesheets/style.css"> -->
+
+  <!-- Use this link when running through the API Gateway -->
+  <link rel="stylesheet" href="/receptionist/stylesheets/style.css">
+</head>
+
+<body>
+  <div class="container">
+    <h1>Receptionist</h1>
+    <p>Next Patient In Line to see the Dr.</p>
+    <h2 id="next-patient-number">--</h2>
+    <button id="call-patient" class="button">Call patient</button>
+  </div>
+
+  <!-- Use the first script when running this microservice independently -->
+  <!-- <script src="/app.js"></script> -->
+
+  <!-- Use this script when running through the API Gateway -->
+  <script src="/receptionist/app.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "mediq-fifo-microservices",
+  "version": "1.0.0",
+  "description": "This project is a Microservices-based Queue Management System for a medical practice. It ensures that patients are served in a First-Come, First-Served (FIFO) manner while providing real-time updates using WebSockets.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:server\" \"npm run dev:patient\" \"npm run dev:receptionist\"",
+    "dev:gateway": "cd gateway && nodemon index.js",
+    "dev:server": "cd server && nodemon server.js",
+    "dev:patient": "cd patient && nodemon ./bin/www",
+    "dev:receptionist": "cd receptionist && nodemon ./bin/www"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "nodemon": "^3.1.10"
+  }
+}

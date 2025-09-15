@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>
+    <%= title %>
+  </title>
+
+  <!-- Use this link when running the microservice independently -->
+  <!-- <link rel="stylesheet" href="./stylesheets/style.css"> -->
+
+  <!-- Use this link when running through the API Gateway -->
+  <link rel="stylesheet" href="/patients/stylesheets/style.css">
+
+</head>
+
+<body>
+  <div class="container">
+    <h1>Patients</h1>
+    <p>Please take a number</p>
+    <h2 id="current-number">--</h2>
+    <button id="take-number" class="button">Take this number</button>
+    <p>Your number</p>
+    <h2 id="your-number">--</h2>
+  </div>
+
+  <!-- Use this script when running the microservice through the API Gateway -->
+  <script src="/patients/app.js"></script>
+
+</body>
+
+</html>
