@@ -145,4 +145,4 @@ npm start
 
 Here is a screenshot of the Clinic Queue Management System:
 
-![System Screenshot](docs/screenshotmain.png)
+![System Screenshot](/docs/screenshotmain.png)
