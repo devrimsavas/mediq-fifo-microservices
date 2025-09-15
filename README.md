@@ -141,4 +141,8 @@ npm start
 - EJS for rendering views
 - Microservices architecture
 
+## Demo
 
+Here is a screenshot of the Clinic Queue Management System:
+
+![System Screenshot](docs/screenshot.png)
