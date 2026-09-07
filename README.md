@@ -1,148 +1,96 @@
-# Project Overview
+# MedIQ — FIFO Queue Management System (Microservices)
 
-This project is a Microservices-based Queue Management System for a medical practice. It ensures that patients are served in a First-Come, First-Served (FIFO) manner while providing real-time updates using WebSockets.
+A microservices-based queue management system for a medical practice, ensuring patients are served First-Come, First-Served (FIFO) with real-time updates via WebSockets — including a hand-built reverse proxy gateway.
 
-## Microservices Architecture
+![System Screenshot](docs/screenshotmain.png)
 
-The system consists of the following microservices:
+## 🏗️ Microservices Architecture
 
-### Gateway Microservice (Port: 8000)
+| Service | Port | Role |
+|---|---|---|
+| **Gateway** | 8000 | Hand-built reverse proxy — dynamically routes requests and static files to the correct microservice based on the URL path |
+| **Server** | 8003 | Manages the FIFO queue (custom `Queue` class) and broadcasts real-time updates over WebSockets |
+| **Patient** | 8001 | Patient-facing UI — "Take a Number" button, receives live queue updates |
+| **Receptionist** | 8002 | Receptionist UI — "Call Patient" button, dequeues the next patient |
 
-- Acts as a reverse proxy to route requests to the correct microservice.
-- Handles API requests and serves static files properly.
+Access via the gateway:
+- `http://localhost:8000/patients` → Patient service
+- `http://localhost:8000/receptionist` → Receptionist service
+- `http://localhost:8000/server` → Server service
 
-#### Routes:
+## 🚀 Features
 
-- `http://localhost:8000/patients` → Patients Microservice
-- `http://localhost:8000/receptionist` → Receptionist Microservice
-- `http://localhost:8000/server` → Server Microservice
+- **Hand-rolled reverse proxy gateway** — no proxy library used; the gateway dynamically forwards both API requests and static assets (`stylesheets`, `public`, `app.js`) to the correct service using a generic `/:service` route parameter and native `fetch`
+- **FIFO queue** implemented as a proper data structure (`enqueue`, `dequeue`, `peek`, `isEmpty`) — not just inline array operations
+- **Real-time updates** via WebSockets (`ws` library): both the patient and receptionist interfaces receive live queue changes without polling
+- **Random ticket numbers** (0–1000) generated when a patient takes a number
+- **Ping endpoint** (`/ping`) on the gateway for basic health checking
 
-### Server Microservice (Port: 8003)
+## 🛠 Tech Stack
 
-- Manages the FIFO queue for patients.
-- Uses WebSockets to provide real-time updates to the Patients and Receptionist microservices.
-- Generates a random number (0-1000) when a patient takes a number.
-- Ensures that when a patient is called, the queue updates properly.
+- Node.js, Express.js
+- WebSockets (`ws`)
+- EJS for server-rendered views
+- `concurrently` + `nodemon` for running all four services together in development
 
-### Patients Microservice (Port: 8001)
+## 📂 Project Structure
 
-- Provides a web interface for patients.
-- Displays a **"Take a Number"** button.
-- Uses WebSockets to receive updates from the Server Microservice.
-- Shows the patient’s assigned number and updates dynamically.
-
-### Receptionist Microservice (Port: 8002)
-
-- Displays the next patient in line.
-- Provides a **"Call Patient"** button, which removes the current patient from the queue.
-- Uses WebSockets to ensure real-time updates when a patient is called.
-
-## Running Microservices via API Gateway
-
-This program is designed to run through the **API Gateway** (`http://localhost:8000`). When using the gateway, all assets and scripts should be referenced accordingly to ensure proper functionality. For example, in the **HTML code**:
-
-```html
-<!-- Use this link when running through the API Gateway -->
-<link rel="stylesheet" href="/patients/stylesheets/style.css" />
-
-<!-- Use this script when running the microservice through the API Gateway -->
-<script src="/patients/app.js"></script>
+```
+mediq-fifo-microservices/
+├── gateway/          # Reverse proxy — routes to patient/receptionist/server (port 8000)
+├── server/            # FIFO queue + WebSocket broadcast server (port 8003)
+├── patient/           # Patient-facing UI (port 8001)
+├── receptionist/      # Receptionist UI (port 8002)
+└── docs/              # Screenshots
 ```
 
-By using the API Gateway, the system correctly routes requests to the corresponding microservices, ensuring seamless integration and communication between the components.
+## 📖 API Endpoints
 
-## Data Structure: FIFO Queue
+| Endpoint | Method | Description |
+|---|---|---|
+| `/patients` | GET | Serves the Patient UI |
+| `/receptionist` | GET | Serves the Receptionist UI |
+| `/server` | WebSocket | Real-time queue channel (`ws://localhost:8003`) |
+| `/patients/take-number` | POST | Adds a patient to the queue |
+| `/receptionist/call-next` | POST | Removes the next patient from the queue |
+| `/ping` | GET | Gateway health check |
 
-The Server Microservice maintains a FIFO queue (First-In, First-Out) using a JavaScript array.
+## ▶️ Getting Started
 
-### Why FIFO?
+### Prerequisites
+- Node.js and npm
 
-- This ensures that the first patient to take a number is served first.
-- When a receptionist calls a patient, the queue updates by removing the first element.
-- This guarantees a fair and orderly process for serving patients.
+### Option A — Run all services together (recommended)
 
-## Installation & Running the Microservices
-
-### Prerequisites:
-
-- Node.js installed.
-- npm installed.
-
-### Steps:
-
-#### Clone the repository
-
-```sh
-git clone https://github.com/your-repo/microservices-queue-system.git
-cd microservices-queue-system
-```
-
-#### Start each microservice
-
-Open separate terminals and run the following commands in each microservice folder:
-
-##### Gateway Microservice:
-
-```sh
-cd gateway
+From the root folder:
+```bash
 npm install
-node index.js
+npm run dev
 ```
+This uses `concurrently` to start the gateway, server, patient, and receptionist services together with `nodemon` for auto-reload.
 
-##### Server Microservice:
+### Option B — Run each service manually
 
-```sh
-cd server
-npm install
-node server.js
-```
+Open a separate terminal for each:
+```bash
+# Gateway
+cd gateway && npm install && node index.js
 
-##### Patients Microservice:
+# Server (FIFO queue + WebSocket)
+cd server && npm install && node server.js
 
-```sh
-cd patients
-npm install
-npm start
-```
+# Patient UI
+cd patient && npm install && npm start
 
-##### Receptionist Microservice:
-
-```sh
-cd receptionist
-npm install
-npm start
+# Receptionist UI
+cd receptionist && npm install && npm start
 ```
 
 ### Access the system
+- **Patient interface:** `http://localhost:8000/patients`
+- **Receptionist interface:** `http://localhost:8000/receptionist`
+- **Server WebSocket (backend only):** `ws://localhost:8003`
 
-- **Patients Interface:** `http://localhost:8000/patients`
-- **Receptionist Interface:** `http://localhost:8000/receptionist`
-- **Server WebSocket (Backend Only):** `http://localhost:8000/server`
+## 📝 Notes
 
-## WebSocket Communication
-
-- The Server Microservice uses WebSockets (`ws://localhost:8003`) to provide real-time updates.
-- Both the Patients and Receptionist microservices connect to the WebSocket server to receive updates dynamically.
-
-## API Endpoints
-
-| Endpoint                  | Method    | Description                             |
-| ------------------------- | --------- | --------------------------------------- |
-| `/patients`               | GET       | Serves the Patients UI                  |
-| `/receptionist`           | GET       | Serves the Receptionist UI              |
-| `/server`                 | WebSocket | Manages the real-time queue             |
-| `/patients/take-number`   | POST      | Adds a patient to the queue             |
-| `/receptionist/call-next` | POST      | Removes the next patient from the queue |
-
-## Technologies Used
-
-- Node.js (Express.js)
-- WebSockets (`ws` library)
-- EJS for rendering views
-- Microservices architecture
-
-## Demo
-
-Here is a screenshot of the Clinic Queue Management System:
-
-![System Screenshot](/docs/screenshotmain.png)
+This is a learning project built to practice microservices communication patterns beyond simple REST — combining a self-implemented API gateway (rather than an off-the-shelf proxy library) with WebSocket-based real-time updates and a properly encapsulated FIFO data structure.
